@@ -47,7 +47,7 @@ export default function Intro() {
     } catch {
       /* private mode */
     }
-    const MIN = seen ? 900 : 2600;
+    const MIN = seen ? 700 : 1300;
     lockScroll(true);
 
     let ready = false;

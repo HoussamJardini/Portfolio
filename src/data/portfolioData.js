@@ -29,7 +29,7 @@ export const hero = {
     { value: "9.71M", unit: "params", note: "table-structure model, trained from scratch" },
     { value: "0.016", unit: "from SOTA", note: "S-TEDS gap to a 53M-param model" },
     { value: "−98%", unit: "labelling", note: "synthetic annotation at Arteka" },
-    { value: "Boeing", unit: "Innovation Prize", note: "Injaz Al-Maghrib national competition" },
+    { value: "Boeing", unit: "Innovation Prize", note: "Injaz Al-Maghrib national final 2025, 21 finalist teams" },
   ],
 };
 
@@ -138,15 +138,15 @@ export const projects = [
     title: "AjustoCV",
     year: "2026",
     field: "Product · LLM",
-    metric: "3K+ community",
+    metric: "200+ customers",
     figure: "phone",
     summary: "AI job-application app for Morocco: one master CV, tailored to every job post, cover letter included.",
     body: [
-      "Formerly MasterCV. A solo-built Expo / React Native app, now live on Google Play with 100+ downloads and a WhatsApp community of more than 3,000 followers.",
+      "Formerly MasterCV. A solo-built Expo / React Native app, now live on Google Play with 200+ customers and more than 4,000 followers across its marketing channels.",
       "Upload a master CV once. For each job post the app researches the company, rewrites the CV around the post's keywords and shows how many it now covers, drafts the cover letter, and exports an ATS-safe PDF in one of ten templates. French-first, with inline AI editing.",
       "The backend is 14 Supabase Edge Functions with row-level security per user; LLM keys never touch the client. Credit packs through RevenueCat, priced for a Moroccan job-search budget.",
     ],
-    numbers: [["3K+", "WhatsApp followers"], ["100+", "Play Store downloads"], ["14", "edge functions"]],
+    numbers: [["200+", "customers"], ["4K+", "followers"], ["14", "edge functions"]],
     stack: ["Expo", "React Native", "TypeScript", "Supabase", "LLM", "RevenueCat"],
   },
   {
@@ -172,7 +172,7 @@ export const projects = [
     metric: "Boeing Prize",
     figure: "pose",
     summary: "AI fitness coach: pose tracking, form correction and rep counting on mobile.",
-    award: "Boeing Innovation Prize · Pitch Deck Prize · 3rd Grand Prize, SporTech Hackathon",
+    award: "Boeing Innovation Prize (Injaz Al-Maghrib national final, Sep 2025) · Pitch Deck Prize · 3rd Grand Prize, SporTech Hackathon",
     body: [
       "I founded and ran MotionSync as a junior enterprise through Injaz Al-Maghrib, leading product, team and pitch.",
       "MediaPipe Pose tracks the body at 24–28 FPS on a phone; joint angles drive form correction and a state machine counts reps. React Native app, FastAPI backend.",
