@@ -28,3 +28,6 @@ cv/
 _archive/
 src/data/data.json
 src/data/CV_INTERNSHIP_SUMMARY.md
+
+# Local tool settings
+.claude/

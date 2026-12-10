@@ -1,14 +1,13 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import OtslDecoder from './components/OtslDecoder';
 import WorkIndex from './components/WorkIndex';
+import HorizontalWork from './components/HorizontalWork';
 import CaseDrawer from './components/CaseDrawer';
-import Figure from './components/Figure';
 import Intro from './components/Intro';
 import Count from './components/Count';
 import LiquidGlass from './components/LiquidGlass';
 import { useActiveSection, useReveal, useSmoothScroll, scrollToId } from './hooks';
 import { person, hero, about, flagship, projects, path, toolkit } from './data/portfolioData';
-import { coverFor } from './data/media';
 import cutout from './assets/hero-cutout.webp';
 
 const Swarm = lazy(() => import('./components/Swarm'));
@@ -22,7 +21,6 @@ const SECTIONS = [
   ['contact', 'Contact'],
 ];
 const SECTION_IDS = SECTIONS.map(([id]) => id);
-const SELECTED = ['motionsync', 'rag-document-assistant', 'schemaforge'];
 
 // ---------------------------------------------------------------- icons
 const I = {
@@ -33,7 +31,6 @@ const I = {
   phone: <path d="M6 3h4l1.5 5-2.5 1.5a12 12 0 0 0 5.5 5.5l1.5-2.5 5 1.5v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2z" />,
   pin: <path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />,
   code: <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />,
-  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
   target: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 11.5v1" />,
   layers: <path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5" />,
   cpu: <path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" />,
@@ -72,6 +69,8 @@ function Masthead({ active }) {
       const y = window.scrollY;
       const hp = Math.min(1, Math.max(0, y / (window.innerHeight * 0.85)));
       root.style.setProperty('--hp', hp.toFixed(4));
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      root.style.setProperty('--sp', (max > 0 ? Math.min(1, y / max) : 0).toFixed(4));
       setSolid(y > 40);
     };
     const on = () => {
@@ -89,6 +88,7 @@ function Masthead({ active }) {
   return (
     <header className={`mast ${solid ? 'solid' : ''}`}>
       <LiquidGlass className="mast-glass" />
+      <span className="mast-progress" aria-hidden="true" />
       <Link to="top" className="mast-name">
         <b>AI / ML Engineer</b>
         <span>Houssam Jardini</span>
@@ -169,12 +169,9 @@ function Hero() {
           <Link to="work" className="btn btn-red">
             See the work <Icon name="arrow" size={16} />
           </Link>
-          <a className="btn btn-line" href={person.cv.en} download>
-            CV <small>EN</small>
-          </a>
-          <a className="btn btn-line" href={person.cv.fr} download>
-            CV <small>FR</small>
-          </a>
+          <Link to="contact" className="btn btn-line">
+            Contact me
+          </Link>
         </div>
         <p className="hero-where load" style={{ '--d': 8 }}>
           <Icon name="globe" size={15} /> {person.location} · {person.availabilityWhere}
@@ -365,43 +362,11 @@ function LabChapter({ onOpen }) {
   );
 }
 
-function WorkChapter({ onOpen }) {
-  const list = SELECTED.map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+function IndexChapter({ onOpen }) {
   return (
-    <section id="work" className="chapter full" data-swarm="field" data-side="C" data-dim="0.55">
+    <section id="index" className="chapter full" data-swarm="field" data-side="C" data-dim="0.55" aria-label="Full project index">
       <div className="wrap">
-        <Kicker n="03">Work</Kicker>
-        <h2 className="ch-title split" data-reveal>
-          <Words text={`${projects.length} projects, numbers included.`} />
-        </h2>
-        <p className="ch-lede narrow" data-reveal>
-          Each one with the number that told me it worked. Open any of them for the full story.
-        </p>
-        <div className="cards">
-          {list.map((p, i) => {
-            const cover = coverFor(p.slug);
-            return (
-              <button key={p.slug} className="card" onClick={() => onOpen(p.slug)} data-reveal style={{ '--rd': `${i * 90}ms` }}>
-                <span className="card-shot">
-                  {cover ? <img src={cover} alt="" loading="lazy" /> : <Figure kind={p.figure} label="" />}
-                </span>
-                <span className="card-meta">
-                  <span className="card-n">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="card-text">
-                    <b>{p.title}</b>
-                    <small>
-                      {p.field} · {p.metric}
-                    </small>
-                  </span>
-                  <Icon name="arrow" size={20} />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="ch-index">
-          <WorkIndex projects={projects} onOpen={onOpen} />
-        </div>
+        <WorkIndex projects={projects} onOpen={onOpen} />
       </div>
     </section>
   );
@@ -567,12 +532,6 @@ function Contact() {
             <button className="btn btn-red" onClick={copy} aria-live="polite">
               {copied ? 'Copied. Talk soon.' : 'Copy my email'}
             </button>
-            <a className="btn btn-line" href={person.cv.en} download>
-              <Icon name="download" size={16} /> CV EN
-            </a>
-            <a className="btn btn-line" href={person.cv.fr} download>
-              <Icon name="download" size={16} /> CV FR
-            </a>
           </div>
         </div>
         <ul className="reach" data-reveal style={{ '--rd': '90ms' }}>
@@ -636,7 +595,8 @@ export default function App() {
         <Hero />
         <Statement />
         <LabChapter onOpen={openCase} />
-        <WorkChapter onOpen={openCase} />
+        <HorizontalWork projects={projects} onOpen={openCase} />
+        <IndexChapter onOpen={openCase} />
         <AboutChapter />
         <PathChapter />
         <MethodChapter />

@@ -4246,3 +4246,396 @@ body {
   opacity: 1;
   transform: none;
 }
+
+/* reading progress: a hairline of red along the bottom of the glass bar */
+.mast-progress {
+  position: absolute;
+  left: calc(var(--pill-x) + 28px);
+  right: calc(var(--pill-x) + 28px);
+  top: calc(var(--mast) - 11px);
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--signal), var(--signal-ink));
+  transform-origin: left;
+  transform: scaleX(var(--sp, 0));
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+}
+.mast.solid .mast-progress {
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   Work — the page turns sideways. The section pins and the vertical scroll
+   drives a row of project panels to the left.
+   ========================================================================== */
+.hwork {
+  position: relative;
+  z-index: 3;
+}
+.hwork-pin {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(18px, 3vh, 34px);
+  padding-block: calc(var(--mast) + 2vh) 5vh;
+}
+.hwork.is-pinned .hwork-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  /* clip, not hidden: focus must never scroll this box sideways */
+  overflow: clip;
+}
+.hwork-head,
+.hwork-bar {
+  padding-inline: var(--side);
+}
+.hwork-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+}
+.hwork-head .kicker {
+  margin: 0;
+}
+.hwork-count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--mute);
+}
+.hwork-count b {
+  font-family: var(--display);
+  font-weight: 300;
+  font-variation-settings: 'wdth' 70;
+  font-size: 44px;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.hwork-row {
+  --card: clamp(300px, 30vw, 470px);
+  display: flex;
+  align-items: stretch;
+  gap: clamp(20px, 2.4vw, 40px);
+  width: max-content;
+  padding-inline: var(--side) 18vw;
+  will-change: transform;
+}
+.hwork.is-strip .hwork-row {
+  --card: min(82vw, 420px);
+  width: auto;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--side);
+  padding-inline: var(--side);
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.hwork.is-strip .hwork-row::-webkit-scrollbar {
+  display: none;
+}
+
+.hwork-intro {
+  flex: none;
+  width: min(520px, 38vw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-right: clamp(10px, 3vw, 60px);
+}
+.hwork-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 68;
+  font-size: clamp(46px, 5.2vw, 92px);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+.hwork-title em {
+  font-style: normal;
+  color: var(--signal);
+}
+.hwork-intro p {
+  margin-top: 24px;
+  max-width: 30em;
+  font-size: clamp(16px, 1.15vw, 19px);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.hwork-intro .hwork-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 36px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--signal-ink);
+}
+.hwork-hint .ico {
+  animation: hint-nudge 1.6s var(--ease) infinite;
+}
+@keyframes hint-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+}
+
+.hcard {
+  flex: none;
+  width: var(--card);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  color: inherit;
+  scroll-snap-align: start;
+}
+.hcard-shot {
+  position: relative;
+  display: block;
+  height: clamp(220px, 44vh, 470px);
+  overflow: hidden;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  transition: border-color 0.3s;
+}
+.hcard-shot img,
+.hcard-shot .figure {
+  position: absolute;
+  inset: 0 -9%;
+  width: 118%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transform: translateX(calc(var(--px, 0) * -7%)) scale(1.02);
+  filter: saturate(0.8) brightness(0.86);
+  transition:
+    filter 0.6s,
+    scale 1s var(--ease);
+}
+.hcard-shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(10, 10, 10, 0.8));
+  pointer-events: none;
+}
+.hcard-metric {
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  bottom: 14px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-variation-settings: 'wdth' 72;
+  font-size: clamp(24px, 2vw, 34px);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+}
+.hcard:hover .hcard-shot,
+.hcard:focus-visible .hcard-shot {
+  border-color: rgba(227, 20, 28, 0.6);
+}
+.hcard:hover .hcard-shot img,
+.hcard:focus-visible .hcard-shot img {
+  filter: none;
+  scale: 1.04;
+}
+.hcard:focus-visible {
+  outline: none;
+}
+.hcard-meta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+}
+.hcard-n {
+  font-family: var(--display);
+  font-weight: 300;
+  font-variation-settings: 'wdth' 70;
+  font-size: 38px;
+  line-height: 1;
+  color: var(--signal);
+}
+.hcard-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.hcard-text b {
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.hcard-text small {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.hcard-meta .ico {
+  margin-left: auto;
+  color: var(--ink-2);
+  transition:
+    transform 0.35s var(--ease),
+    color 0.2s;
+}
+.hcard:hover .hcard-meta .ico,
+.hcard:focus-visible .hcard-meta .ico {
+  transform: translateX(6px);
+  color: var(--signal);
+}
+.hcard-sum {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.hwork-end {
+  flex: none;
+  width: clamp(220px, 22vw, 320px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+  padding-left: clamp(10px, 2vw, 40px);
+  border-left: 1px solid var(--rule);
+}
+.hwork-end p {
+  font-family: var(--display);
+  font-weight: 700;
+  font-variation-settings: 'wdth' 72;
+  font-size: clamp(26px, 2.2vw, 38px);
+  line-height: 1;
+}
+
+.hwork-bar {
+  width: 100%;
+}
+.hwork-bar i {
+  display: block;
+  height: 1px;
+  background: var(--rule);
+  position: relative;
+}
+.hwork-bar i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform-origin: left;
+  transform: scaleX(var(--p, 0));
+}
+
+.chapter#index {
+  min-height: 0;
+  padding-top: clamp(60px, 10vh, 120px);
+}
+
+@media (max-width: 900px) {
+  .hwork-pin {
+    padding-block: 12vh 4vh;
+  }
+  .hwork-intro {
+    width: min(82vw, 420px);
+    scroll-snap-align: start;
+  }
+  .hwork-count b {
+    font-size: 34px;
+  }
+  .hwork-end {
+    width: 64vw;
+    scroll-snap-align: start;
+  }
+}
+
+/* --------------------------------------------------------------- work: motion */
+/* panels near the edges of the screen turn away like pages of a book and dim;
+   the image skews with the speed of the scroll and settles when it stops */
+.hwork.is-pinned .hwork-pin {
+  perspective: 1400px;
+}
+.hwork.is-pinned .hcard {
+  --ax: 0;
+  transform-origin: 50% 50%;
+  transform: rotateY(calc(var(--px, 0) * -52deg)) translateZ(calc(var(--ax) * -220px)) scale(calc(1 - var(--ax) * 0.1));
+  opacity: calc(1 - var(--ax) * 0.7);
+  filter: saturate(calc(1 - var(--ax) * 0.6));
+  will-change: transform, opacity;
+}
+.hwork.is-pinned .hcard-shot {
+  transform: skewX(calc(var(--v, 0) * -0.35deg));
+  box-shadow: calc(var(--v, 0) * -0.6px) 0 calc(min(40px, max(var(--v, 0), var(--v, 0) * -1) * 1.4px)) -6px rgba(227, 20, 28, 0.55);
+  transition: border-color 0.3s;
+}
+.hwork.is-pinned .hcard-sum,
+.hwork.is-pinned .hcard-meta {
+  transform: translateX(calc(var(--v, 0) * 0.5px));
+}
+/* the centre panel catches the light */
+.hwork.is-pinned .hcard::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: -10px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--signal), transparent);
+  opacity: calc(1 - var(--ax) * 3);
+  pointer-events: none;
+}
+.hcard {
+  position: relative;
+}
+
+/* a huge outlined line of type drifting behind the row, slower than it */
+.hwork-ghost {
+  position: absolute;
+  top: 54%;
+  left: 0;
+  z-index: -1;
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' 62;
+  font-size: clamp(160px, 26vh, 300px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 70, 55, 0.26);
+  transform: translate3d(0, -50%, 0);
+  pointer-events: none;
+  user-select: none;
+}
+.hwork.is-strip .hwork-ghost {
+  display: none;
+}

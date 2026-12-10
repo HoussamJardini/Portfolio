@@ -11,7 +11,6 @@ is unavailable), Lenis smooth scrolling and Framer Motion for the project drawer
 - Project images / videos: drop files into `src/assets/projects/<slug>/`
   (`01-name.webp`, `02-demo.mp4`, ...). A `02-demo.poster.webp` next to a video
   becomes its poster. They are picked up automatically.
-- CV downloads: `public/Houssam_Jardini_CV.pdf` and `public/Houssam_Jardini_CV_FR.pdf`
 
 ## Run
 

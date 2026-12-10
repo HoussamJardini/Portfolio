@@ -17,7 +17,6 @@ export const person = {
   phone: "+212 689 631 536",
   github: "https://github.com/HoussamJardini",
   linkedin: "https://www.linkedin.com/in/houssam-jardini-116b762a7",
-  cv: { en: "Houssam_Jardini_CV.pdf", fr: "Houssam_Jardini_CV_FR.pdf" },
 };
 
 export const hero = {
@@ -333,12 +332,6 @@ export const path = [
     where: "Ibn Tofail University · Kénitra",
     detail: "Bac+5.",
     edu: true,
-  },
-  {
-    when: "Mar — Oct 2025",
-    what: "Founder & CEO, MotionSync",
-    where: "Junior enterprise via Injaz Al-Maghrib",
-    detail: "Boeing Innovation Prize, Pitch Deck Prize, 3rd Grand Prize at the SporTech Hackathon in Marrakech.",
   },
   {
     when: "Jul — Oct 2024",
