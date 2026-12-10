@@ -153,6 +153,42 @@ function Reveal({ text }) {
   );
 }
 
+// ---------------------------------------------------------------- chime
+// A soft two-note "message received" sound, synthesised (no audio file).
+// Browsers only allow sound once the visitor has interacted with the page,
+// so before the first click or key press this stays silent.
+let audioCtx = null;
+function chime() {
+  try {
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx ||= new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime + 0.02;
+    const out = audioCtx.createGain();
+    out.gain.value = 0.16;
+    out.connect(audioCtx.destination);
+    [
+      [880, 0],
+      [1318.5, 0.11],
+    ].forEach(([f, at]) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t0 + at);
+      g.gain.setValueAtTime(0, t0 + at);
+      g.gain.linearRampToValueAtTime(1, t0 + at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + at + 0.45);
+      o.connect(g).connect(out);
+      o.start(t0 + at);
+      o.stop(t0 + at + 0.5);
+    });
+  } catch {
+    /* no sound is fine */
+  }
+}
+
 // ---------------------------------------------------------------- chat
 const greeting = () => ({
   id: 0,
@@ -172,6 +208,42 @@ export default function AskMe({ onOpenCase }) {
   const input = useRef(null);
   const launcher = useRef(null);
   const nextId = useRef(1);
+  // the hello bubble: 1 s after the intro, once per visit
+  const [teaser, setTeaser] = useState('hidden'); // hidden | typing | shown
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  useEffect(() => {
+    if (sessionStorage.getItem('ask-teased')) return undefined;
+    const timers = [];
+    const start = () => {
+      timers.push(
+        setTimeout(() => {
+          if (openRef.current) return;
+          sessionStorage.setItem('ask-teased', '1');
+          setTeaser('typing');
+          timers.push(
+            setTimeout(() => {
+              if (openRef.current) return;
+              setTeaser('shown');
+              chime();
+            }, 900),
+          );
+          timers.push(setTimeout(() => setTeaser('hidden'), 14000));
+        }, 1000),
+      );
+    };
+    if (document.documentElement.classList.contains('intro-done')) start();
+    else window.addEventListener('intro:done', start, { once: true });
+    return () => {
+      window.removeEventListener('intro:done', start);
+      timers.forEach(clearTimeout);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (open) setTeaser('hidden');
+  }, [open]);
 
   const warm = useCallback(() => {
     if (engine.current) return;
@@ -256,6 +328,35 @@ export default function AskMe({ onOpenCase }) {
 
   return (
     <>
+      <div className={`ask-teaser ${teaser}`} role="status" aria-live="polite" aria-hidden={teaser === 'hidden'}>
+        <button
+          className="ask-teaser-body"
+          tabIndex={teaser === 'hidden' ? -1 : 0}
+          onClick={() => {
+            setTeaser('hidden');
+            setOpen(true);
+          }}
+        >
+          <span className="ask-teaser-face">
+            <img src={avatar} alt="" />
+          </span>
+          <span className="ask-teaser-msg">
+            <small>Houssam's assistant · now</small>
+            {teaser === 'typing' ? (
+              <span className="ab-typing" aria-label="Typing">
+                <span />
+                <span />
+                <span />
+              </span>
+            ) : (
+              <b>Hi 👋 Curious about Houssam's work, skills or availability? Ask me anything.</b>
+            )}
+          </span>
+        </button>
+        <button className="ask-teaser-x" tabIndex={teaser === 'hidden' ? -1 : 0} onClick={() => setTeaser('hidden')} aria-label="Dismiss">
+          <Ico d={I.close} size={13} />
+        </button>
+      </div>
       <button
         ref={launcher}
         className={`ask-launch ${open ? 'is-open' : ''}`}
