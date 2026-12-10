@@ -2,6 +2,7 @@ import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } fr
 import OtslDecoder from './components/OtslDecoder';
 import WorkIndex from './components/WorkIndex';
 import HorizontalWork from './components/HorizontalWork';
+import AskMe from './components/AskMe';
 import CaseDrawer from './components/CaseDrawer';
 import Intro from './components/Intro';
 import Count from './components/Count';
@@ -61,16 +62,25 @@ function Link({ to, children, className, ...rest }) {
 // ---------------------------------------------------------------- masthead
 function Masthead({ active }) {
   const [solid, setSolid] = useState(false);
+  const bar = useRef(null);
   useEffect(() => {
     const root = document.documentElement;
     let raf = 0;
+    let lastHp = '';
+    // read everything first, then write, and only what changed: a variable set
+    // on <html> restyles the whole page, so --hp is written only while the
+    // hero is moving and the progress bar gets its value on its own element
     const paint = () => {
       raf = 0;
       const y = window.scrollY;
-      const hp = Math.min(1, Math.max(0, y / (window.innerHeight * 0.85)));
-      root.style.setProperty('--hp', hp.toFixed(4));
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      root.style.setProperty('--sp', (max > 0 ? Math.min(1, y / max) : 0).toFixed(4));
+      const vh = window.innerHeight;
+      const max = root.scrollHeight - vh;
+      const hp = Math.min(1, Math.max(0, y / (vh * 0.85))).toFixed(3);
+      if (hp !== lastHp) {
+        root.style.setProperty('--hp', hp);
+        lastHp = hp;
+      }
+      bar.current?.style.setProperty('--sp', (max > 0 ? Math.min(1, y / max) : 0).toFixed(4));
       setSolid(y > 40);
     };
     const on = () => {
@@ -88,7 +98,7 @@ function Masthead({ active }) {
   return (
     <header className={`mast ${solid ? 'solid' : ''}`}>
       <LiquidGlass className="mast-glass" />
-      <span className="mast-progress" aria-hidden="true" />
+      <span ref={bar} className="mast-progress" aria-hidden="true" />
       <Link to="top" className="mast-name">
         <b>AI / ML Engineer</b>
         <span>Houssam Jardini</span>
@@ -447,7 +457,7 @@ function PathChapter() {
 
 function MethodChapter() {
   return (
-    <section className="chapter" data-swarm="arm" data-side="L" data-n="06" aria-label="How I work">
+    <section id="method" className="chapter" data-swarm="arm" data-side="L" data-n="06" aria-label="How I work">
       <div className="col">
         <Kicker n="06">Method</Kicker>
         <ScrubText className="statement small" text="A model is only as good as the number that proves it works." />
@@ -472,7 +482,7 @@ function MethodChapter() {
 
 function SkillsChapter() {
   return (
-    <section className="chapter" data-swarm="pitch" data-side="R" data-n="07" aria-label="Toolkit">
+    <section id="toolkit" className="chapter" data-swarm="pitch" data-side="R" data-n="07" aria-label="Toolkit">
       <div className="col">
         <Kicker n="07">Toolkit</Kicker>
         <h2 className="ch-title split" data-reveal>
@@ -607,6 +617,7 @@ export default function App() {
         <Swarm />
       </Suspense>
       <CaseDrawer projects={projects} slug={open} onChange={openCase} />
+      <AskMe onOpenCase={openCase} />
       <div className="grain" aria-hidden="true" />
     </>
   );

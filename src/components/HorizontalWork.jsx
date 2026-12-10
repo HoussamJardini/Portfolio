@@ -22,7 +22,7 @@ export default function HorizontalWork({ projects, onOpen }) {
   const section = useRef(null);
   const track = useRef(null);
   const bar = useRef(null);
-  const geo = useRef({ dist: 0, top: 0 });
+  const geo = useRef({ dist: 0, top: 0, blend: 0 });
   const [pinned, setPinned] = useState(false);
   const [current, setCurrent] = useState(0);
 
@@ -41,8 +41,12 @@ export default function HorizontalWork({ projects, onOpen }) {
     if (!sec || !row) return undefined;
     const cards = [...row.querySelectorAll('.hcard')];
 
+    const pin = sec.querySelector('.hwork-pin');
     if (!pinned) {
       sec.style.height = '';
+      sec.style.marginTop = '';
+      sec.style.marginBottom = '';
+      if (pin) pin.style.transform = '';
       row.style.transform = '';
       cards.forEach((c) => {
         c.style.removeProperty('--px');
@@ -62,28 +66,67 @@ export default function HorizontalWork({ projects, onOpen }) {
 
     const measure = () => {
       const dist = Math.max(0, row.scrollWidth - window.innerWidth);
+      // the hand-over zone at each end of the pin, where vertical speed turns into sideways speed
+      const blend = Math.round(Math.min(window.innerHeight * 0.5, dist * 0.5));
       geo.current.dist = dist;
-      sec.style.height = `${window.innerHeight + dist}px`;
+      geo.current.blend = blend;
+      const rise = (4 * blend) / Math.PI;
+      sec.style.height = `${window.innerHeight + dist + 2 * blend - rise}px`;
+      // the panel arrives half a rise low and leaves half a rise high, so it rests
+      // exactly where a plain pin would hold it; the margins keep the sections
+      // before and after it where they were
+      sec.style.marginTop = `${(-rise / 2).toFixed(1)}px`;
+      sec.style.marginBottom = `${(-rise / 2).toFixed(1)}px`;
       geo.current.top = sec.getBoundingClientRect().top + window.scrollY;
+      // card centres, measured once: reading them while painting would force
+      // a re-layout of the page for every card on every frame
+      geo.current.mid = cards.map((c) => c.offsetLeft + c.offsetWidth / 2);
     };
 
     let raf = 0;
     let last = -1;
+    let lastY = 1;
     let vel = 0;
     const ghost = sec.querySelector('.hwork-ghost');
     const paint = () => {
       raf = 0;
-      const { dist } = geo.current;
-      const p = dist ? clamp01(-sec.getBoundingClientRect().top / dist) : 0;
+      const { dist, blend: B } = geo.current;
+      // s: how far into the pin we are. The motion never changes speed, it turns:
+      // through each hand-over zone of length B the direction swings like an arc
+      // (vertical speed cos, sideways speed sin), so the content keeps exactly the
+      // speed of the scroll. y is the extra rise of the panel, h the sideways travel.
+      const R = (2 * B) / Math.PI;
+      const L = dist + 2 * B - 2 * R;
+      const s = Math.min(L, Math.max(0, -sec.getBoundingClientRect().top));
+      let y;
+      let h;
+      if (!B) {
+        y = 0;
+        h = s;
+      } else if (s < B) {
+        const a = s / R;
+        y = -R * Math.sin(a);
+        h = R * (1 - Math.cos(a));
+      } else if (s > L - B) {
+        const a = (s - (L - B)) / R;
+        y = -R - R * (1 - Math.cos(a));
+        h = R + (L - 2 * B) + R * Math.sin(a);
+      } else {
+        y = -R;
+        h = R + (s - B);
+      }
+      const p = dist ? clamp01(h / dist) : 0;
       const moved = last < 0 ? 0 : (p - last) * dist;
       // speed of the row, smoothed, so the skew eases in and settles back
       vel += (Math.max(-60, Math.min(60, moved)) - vel) * 0.18;
-      const still = Math.abs(p - last) < 0.0002 && Math.abs(vel) < 0.05;
+      const still = Math.abs(p - last) < 0.0002 && Math.abs(vel) < 0.05 && Math.abs(y - lastY) < 0.05;
       if (still) {
         sec.style.setProperty('--v', '0');
         return;
       }
       last = p;
+      lastY = y;
+      if (pin) pin.style.transform = Math.abs(y + R) > 0.05 ? `translate3d(0,${(y + R).toFixed(1)}px,0)` : '';
       const x = -p * dist;
       row.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
       if (ghost) ghost.style.transform = `translate3d(${(x * 0.28).toFixed(1)}px,-50%,0)`;
@@ -92,8 +135,9 @@ export default function HorizontalWork({ projects, onOpen }) {
       // where each panel sits from the centre of the screen (-0.5 left edge, 0.5 right edge):
       // its image drifts against the row, and the panels near the edges turn away and dim
       const vw = window.innerWidth;
-      cards.forEach((c) => {
-        const off = (c.offsetLeft + x + c.offsetWidth / 2 - vw / 2) / vw;
+      const mids = geo.current.mid || [];
+      cards.forEach((c, i) => {
+        const off = ((mids[i] ?? 0) + x - vw / 2) / vw;
         if (off > -1.2 && off < 1.2) {
           c.style.setProperty('--px', off.toFixed(3));
           c.style.setProperty('--ax', Math.min(1, Math.max(0, Math.abs(off) - 0.14) * 2.4).toFixed(3));
@@ -128,6 +172,9 @@ export default function HorizontalWork({ projects, onOpen }) {
       window.removeEventListener('resize', on);
       window.removeEventListener('scroll', on);
       sec.style.height = '';
+      sec.style.marginTop = '';
+      sec.style.marginBottom = '';
+      if (pin) pin.style.transform = '';
       row.style.transform = '';
     };
   }, [pinned, projects.length]);
@@ -138,10 +185,11 @@ export default function HorizontalWork({ projects, onOpen }) {
     const card = e.target.closest('.hcard');
     const row = track.current;
     if (!card || !row) return;
-    const { dist } = geo.current;
+    const { dist, blend } = geo.current;
     const target = clamp01((card.offsetLeft + card.offsetWidth / 2 - window.innerWidth / 2) / dist);
     const top = section.current.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + target * dist });
+    // inverse of the mapping in paint(), exact in the middle stretch, close enough at the ends
+    window.scrollTo({ top: top + Math.max(0, target * dist + blend - (2 * blend) / Math.PI) });
   };
 
   return (
